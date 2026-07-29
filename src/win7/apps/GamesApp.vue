@@ -14,6 +14,11 @@ interface GameEntry {
 }
 
 // Games bundled with the site — the library renders automatically from this array.
+// Vigilante 8's CHD is Git-LFS-tracked (583 MB > 100 MB limit), so on the deployed
+// site it streams from GitHub's LFS media endpoint; locally the dev server copy is used.
+const V8_CHD_REMOTE =
+  'https://media.githubusercontent.com/media/fdciabdul/Portofolio/refs/heads/main/public/roms/vigilante8-2nd-offense.chd'
+
 const GAMES: GameEntry[] = [
   {
     id: 'vigilante8-2nd-offense',
@@ -21,7 +26,7 @@ const GAMES: GameEntry[] = [
     system: 'PlayStation',
     year: '1999',
     core: 'psx',
-    gameUrl: '/roms/vigilante8-2nd-offense.chd',
+    gameUrl: import.meta.env.DEV ? '/roms/vigilante8-2nd-offense.chd' : V8_CHD_REMOTE,
     biosUrl: '/bios/scph1001.bin',
     ejsId: 1,
   },
