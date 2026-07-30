@@ -9,7 +9,7 @@ export interface IconSpec {
   img?: string
 }
 
-export type AppId = 'about' | 'projects' | 'contact' | 'computer' | 'paint' | 'cv' | 'recycle' | 'games' | 'github' | 'security' | 'network' | 'linkedin' | 'blog' | 'notepad' | 'calculator' | 'cmd' | 'controlpanel'
+export type AppId = 'about' | 'projects' | 'contact' | 'computer' | 'paint' | 'cv' | 'recycle' | 'games' | 'github' | 'security' | 'network' | 'linkedin' | 'blog' | 'notepad' | 'calculator' | 'cmd' | 'controlpanel' | 'ie' | 'minesweeper' | 'solitaire'
 
 export const APP_ICONS: Record<AppId, IconSpec> = {
   about: { glyph: 'mdi:account', from: '#7fb8e8', to: '#2a5f9e', img: '/icons/win7/about.png' },
@@ -24,6 +24,9 @@ export const APP_ICONS: Record<AppId, IconSpec> = {
   calculator: { glyph: 'mdi:calculator', from: '#f0e6c8', to: '#b8933a', img: '/icons/win7/calculator.png' },
   cmd: { glyph: 'mdi:console', from: '#5c5c5c', to: '#141414', img: '/icons/win7/cmd.png' },
   controlpanel: { glyph: 'mdi:tune', from: '#a9c8e8', to: '#3f6bb0', img: '/icons/win7/controlpanel.png' },
+  ie: { glyph: 'fa6-brands:internet-explorer', from: '#7ec0ee', to: '#1a5fb4' },
+  minesweeper: { glyph: 'mdi:mine', from: '#e8b0b0', to: '#a13232', img: '/icons/win7/minesweeper.png' },
+  solitaire: { glyph: 'mdi:cards-playing', from: '#a8e6b0', to: '#1c6a1c', img: '/icons/win7/solitaire.png' },
   github: { glyph: 'mdi:github', from: '#c9c9c9', to: '#333333' },
   linkedin: { glyph: 'mdi:linkedin', from: '#7ec0ee', to: '#0a66c2' },
   blog: { glyph: 'mdi:notebook-edit-outline', from: '#a8e6b0', to: '#2e8b57' },

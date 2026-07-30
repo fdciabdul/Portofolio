@@ -6,6 +6,7 @@ import { useContextMenu } from './useContextMenu'
 import { APP_ICONS, type AppId } from './icons'
 import { wallpaperUrl } from './useWallpaper'
 import { snapPreview } from './useSnapPreview'
+import { navigateBrowser } from './useBrowser'
 import DesktopIcon from './DesktopIcon.vue'
 import WinWindow from './WinWindow.vue'
 import Taskbar from './Taskbar.vue'
@@ -26,6 +27,9 @@ import NotepadApp from './apps/NotepadApp.vue'
 import CalculatorApp from './apps/CalculatorApp.vue'
 import CmdApp from './apps/CmdApp.vue'
 import ControlPanelApp from './apps/ControlPanelApp.vue'
+import InternetExplorerApp from './apps/InternetExplorerApp.vue'
+import MinesweeperApp from './apps/MinesweeperApp.vue'
+import SolitaireApp from './apps/SolitaireApp.vue'
 
 const { windows, order, registerApp, openWindow, minimizeWindow } = useWindowManager()
 
@@ -42,6 +46,9 @@ const APP_COMPONENTS: Record<string, any> = {
   calculator: CalculatorApp,
   cmd: CmdApp,
   controlpanel: ControlPanelApp,
+  ie: InternetExplorerApp,
+  minesweeper: MinesweeperApp,
+  solitaire: SolitaireApp,
 }
 
 const desktopIcons = ref<{ id: AppId; label: string; kind: string }[]>([
@@ -52,6 +59,9 @@ const desktopIcons = ref<{ id: AppId; label: string; kind: string }[]>([
   { id: 'contact', label: 'Contact Me', kind: 'Application' },
   { id: 'paint', label: 'Paint', kind: 'Application' },
   { id: 'notepad', label: 'Notepad', kind: 'Application' },
+  { id: 'ie', label: 'Internet Explorer', kind: 'Application' },
+  { id: 'minesweeper', label: 'Minesweeper', kind: 'Game' },
+  { id: 'solitaire', label: 'Solitaire', kind: 'Game' },
   { id: 'games', label: 'Games', kind: 'Application' },
   { id: 'github', label: 'GitHub', kind: 'Shortcut' },
   { id: 'linkedin', label: 'LinkedIn', kind: 'Shortcut' },
@@ -59,7 +69,7 @@ const desktopIcons = ref<{ id: AppId; label: string; kind: string }[]>([
   { id: 'recycle', label: 'Recycle Bin', kind: 'System Folder' },
 ])
 
-// Desktop shortcuts that open externally instead of in a window.
+// Desktop shortcuts that open in the Internet Explorer app.
 const EXTERNAL_LINKS: Partial<Record<AppId, string>> = {
   github: 'https://github.com/fdciabdul',
   linkedin: 'https://www.linkedin.com/in/fdciabdul',
@@ -69,7 +79,8 @@ const EXTERNAL_LINKS: Partial<Record<AppId, string>> = {
 function openDesktopIcon(id: AppId) {
   const url = EXTERNAL_LINKS[id]
   if (url) {
-    window.open(url, '_blank', 'noopener')
+    navigateBrowser(url)
+    openWindow('ie')
     return
   }
   openWindow(id)
@@ -81,6 +92,9 @@ const startItems: StartItem[] = [
   { id: 'contact', label: 'Contact Me', sub: 'E-mail, GitHub, LinkedIn' },
   { id: 'paint', label: 'Paint', sub: 'Doodle something' },
   { id: 'notepad', label: 'Notepad', sub: 'Catatan-catatan' },
+  { id: 'ie', label: 'Internet Explorer', sub: 'Browse the web' },
+  { id: 'minesweeper', label: 'Minesweeper', sub: 'Classic Windows game' },
+  { id: 'solitaire', label: 'Solitaire', sub: 'Classic Klondike' },
   { id: 'calculator', label: 'Calculator', sub: 'Accessories' },
   { id: 'cmd', label: 'Command Prompt', sub: 'C:\\Windows\\system32\\cmd.exe' },
   { id: 'controlpanel', label: 'Control Panel', sub: 'Adjust computer settings' },
@@ -154,6 +168,9 @@ onMounted(() => {
   registerApp({ id: 'calculator', title: 'Calculator', icon: APP_ICONS.calculator.glyph, width: 300, height: 380, minWidth: 260, minHeight: 340 })
   registerApp({ id: 'cmd', title: 'C:\\Windows\\system32\\cmd.exe', icon: APP_ICONS.cmd.glyph, width: 640, height: 420, minWidth: 400, minHeight: 260 })
   registerApp({ id: 'controlpanel', title: 'Control Panel', icon: APP_ICONS.controlpanel.glyph, width: 720, height: 520, minWidth: 520, minHeight: 380 })
+  registerApp({ id: 'ie', title: 'Internet Explorer', icon: APP_ICONS.ie.glyph, width: 900, height: 600, minWidth: 520, minHeight: 380 })
+  registerApp({ id: 'minesweeper', title: 'Minesweeper', icon: APP_ICONS.minesweeper.glyph, width: 420, height: 520, minWidth: 300, minHeight: 380 })
+  registerApp({ id: 'solitaire', title: 'Solitaire', icon: APP_ICONS.solitaire.glyph, width: 720, height: 560, minWidth: 560, minHeight: 440 })
   registerApp({ id: 'cv', title: 'CV', icon: APP_ICONS.cv.glyph, width: 560, height: 520, minWidth: 380, minHeight: 360 })
   registerApp({ id: 'recycle', title: 'Recycle Bin', icon: APP_ICONS.recycle.glyph, width: 520, height: 420, minWidth: 360, minHeight: 300 })
   registerApp({ id: 'games', title: 'Games', icon: APP_ICONS.games.glyph, width: 760, height: 600, minWidth: 460, minHeight: 420 })
