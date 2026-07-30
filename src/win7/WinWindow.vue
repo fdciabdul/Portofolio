@@ -2,6 +2,7 @@
 import { computed, reactive, onUnmounted } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useWindowManager } from './useWindowManager'
+import { snapPreview } from './useSnapPreview'
 
 const props = defineProps<{ id: string; mobile: boolean }>()
 
@@ -18,6 +19,14 @@ function onTitlePointerDown(e: PointerEvent) {
   const w = win.value
   const target = e.target as HTMLElement
   if (!w || target.closest('.title-bar-controls') || props.mobile || w.maximized) return
+  // Dragging a snapped window away restores its previous bounds (real Aero behavior).
+  if (w.snapped && w.prev) {
+    Object.assign(w, { ...w.prev })
+    w.snapped = null
+    w.prev = null
+    drag.ox = w.x
+    drag.oy = w.y
+  }
   drag.active = true
   drag.sx = e.clientX
   drag.sy = e.clientY
@@ -33,9 +42,30 @@ function onDragMove(e: PointerEvent) {
   const dy = e.clientY - drag.sy
   win.value.x = Math.max(-40, drag.ox + dx)
   win.value.y = Math.max(0, drag.oy + dy)
+  // Aero Snap zones: top edge = maximize, side edges = half screen.
+  if (e.clientY <= 6) snapPreview.value = 'top'
+  else if (e.clientX <= 6) snapPreview.value = 'left'
+  else if (e.clientX >= window.innerWidth - 6) snapPreview.value = 'right'
+  else snapPreview.value = null
 }
 
 function onDragEnd() {
+  if (drag.active && win.value && snapPreview.value) {
+    const w = win.value
+    const zone = snapPreview.value
+    if (zone === 'top') {
+      toggleMaximize(props.id)
+    } else {
+      w.prev = { x: w.x, y: w.y, width: w.width, height: w.height }
+      w.snapped = zone
+      w.x = zone === 'left' ? 0 : Math.floor(window.innerWidth / 2)
+      w.y = 0
+      w.width = Math.floor(window.innerWidth / 2)
+      w.height = window.innerHeight - 40
+      focusWindow(props.id)
+    }
+  }
+  snapPreview.value = null
   drag.active = false
   window.removeEventListener('pointermove', onDragMove)
   window.removeEventListener('pointerup', onDragEnd)

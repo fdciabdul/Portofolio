@@ -39,6 +39,26 @@ const timeLabel = computed(() =>
   now.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 )
 const dateLabel = computed(() => now.value.toLocaleDateString())
+
+// Calendar flyout (click the tray clock)
+const calOpen = ref(false)
+const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+const calTitle = computed(() =>
+  now.value.toLocaleDateString([], { month: 'long', year: 'numeric' }),
+)
+const calCells = computed(() => {
+  const d = now.value
+  const first = new Date(d.getFullYear(), d.getMonth(), 1)
+  const days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+  const cells: ({ n: number; today: boolean } | null)[] = []
+  for (let i = 0; i < first.getDay(); i++) cells.push(null)
+  for (let n = 1; n <= days; n++) cells.push({ n, today: n === d.getDate() })
+  return cells
+})
+
+function toggleCalendar() {
+  calOpen.value = !calOpen.value
+}
 </script>
 
 <template>
@@ -73,13 +93,29 @@ const dateLabel = computed(() => now.value.toLocaleDateString())
     <div class="tb-tray">
       <Icon :icon="NETWORK_ICON" class="tray-glyph" />
       <Icon :icon="SPEAKER_ICON" class="tray-glyph" />
-      <div class="tb-clock">
+      <button class="tb-clock" type="button" @click.stop="toggleCalendar">
         <div>{{ timeLabel }}</div>
         <div class="tb-date">{{ dateLabel }}</div>
-      </div>
+      </button>
       <button class="tb-show-desktop" type="button" aria-label="Show desktop" @click="emit('showDesktop')">
         <Icon :icon="SHOW_DESKTOP_ICON" />
       </button>
+    </div>
+
+    <div v-if="calOpen" class="cal-backdrop" @pointerdown="calOpen = false" />
+    <div v-if="calOpen" class="cal-flyout" @pointerdown.stop>
+      <div class="cal-time">{{ timeLabel }}</div>
+      <div class="cal-date">{{ now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }}</div>
+      <div class="cal-month">{{ calTitle }}</div>
+      <div class="cal-grid">
+        <span v-for="wd in WEEKDAYS" :key="wd" class="cal-wd">{{ wd }}</span>
+        <span
+          v-for="(c, i) in calCells"
+          :key="i"
+          class="cal-cell"
+          :class="{ empty: !c, today: c?.today }"
+        >{{ c?.n ?? '' }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -213,10 +249,86 @@ const dateLabel = computed(() => now.value.toLocaleDateString())
   font-size: 11.5px;
   line-height: 1.25;
   text-align: right;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: #eef4fb;
+  padding: 2px 4px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 3px;
+  font-family: inherit;
+}
+.tb-clock::before,
+.tb-clock::after {
+  content: none;
+}
+.tb-clock:hover {
+  background: #ffffff1e;
 }
 .tb-date {
   opacity: 0.8;
   font-size: 10.5px;
+}
+
+.cal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5990;
+}
+.cal-flyout {
+  position: fixed;
+  right: 4px;
+  bottom: 44px;
+  width: 240px;
+  padding: 12px 14px;
+  z-index: 6000;
+  background: rgba(38, 62, 86, 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(16, 34, 52, 0.7);
+  border-radius: 6px;
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  color: #f0f6fc;
+  font-family: 'Segoe UI', 'Noto Sans', sans-serif;
+}
+.cal-time {
+  font-size: 22px;
+  font-weight: 300;
+}
+.cal-date {
+  font-size: 11px;
+  opacity: 0.85;
+  margin-bottom: 10px;
+}
+.cal-month {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 6px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.cal-wd {
+  font-size: 10px;
+  opacity: 0.7;
+  padding: 2px 0;
+}
+.cal-cell {
+  font-size: 11px;
+  padding: 3px 0;
+  border-radius: 3px;
+}
+.cal-cell.today {
+  background: #4a9ad4;
+  font-weight: 700;
+  box-shadow: 0 0 6px #7fc6ff80;
 }
 .tb-show-desktop {
   align-self: stretch;

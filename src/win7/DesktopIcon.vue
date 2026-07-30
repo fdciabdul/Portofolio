@@ -34,9 +34,9 @@ function onContextMenu(e: MouseEvent) {
 
 <template>
   <button class="dicon" type="button" @click="emit('open')" @contextmenu="onContextMenu">
-    <span class="badge" :style="{ background: `linear-gradient(160deg, ${icon.from}, ${icon.to})` }">
-      <img v-if="icon.img" :src="icon.img" class="glyph-img" :alt="label" />
-      <Icon v-else :icon="icon.glyph" class="glyph" />
+    <img v-if="icon.img" :src="icon.img" class="icon-img" :alt="label" />
+    <span v-else class="badge" :style="{ background: `linear-gradient(160deg, ${icon.from}, ${icon.to})` }">
+      <Icon :icon="icon.glyph" class="glyph" />
     </span>
     <span class="dicon-label">{{ label }}</span>
   </button>
@@ -64,8 +64,17 @@ function onContextMenu(e: MouseEvent) {
   border-color: #ffffff40;
   outline: none;
 }
-.dicon:active .badge {
+.dicon:active .badge,
+.dicon:active .icon-img {
   transform: scale(0.94);
+}
+
+.icon-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+  transition: transform 0.1s;
 }
 
 .badge {
@@ -85,12 +94,6 @@ function onContextMenu(e: MouseEvent) {
   width: 24px;
   height: 24px;
   color: #fff;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
-}
-.glyph-img {
-  width: 27px;
-  height: 27px;
-  object-fit: contain;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
 }
 

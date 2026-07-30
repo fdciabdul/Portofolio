@@ -22,6 +22,7 @@ export interface WinState {
   minHeight: number
   minimized: boolean
   maximized: boolean
+  snapped: 'left' | 'right' | null
   zIndex: number
   prev: { x: number; y: number; width: number; height: number } | null
 }
@@ -77,6 +78,7 @@ function openWindow(id: string) {
     minHeight: def.minHeight ?? 220,
     minimized: false,
     maximized: false,
+    snapped: null,
     zIndex: 0,
     prev: null,
   })

@@ -8,19 +8,25 @@ import type { AppId } from './icons'
 const props = defineProps<{ items: StartItem[] }>()
 const emit = defineEmits<{ open: [id: string]; shutdown: [] }>()
 
-// Windows 7's start menu splits pinned programs (left) from system places
-// (right, "Computer" / "Documents" / "Recycle Bin") — mirror that split.
-const PLACE_IDS: AppId[] = ['computer', 'cv', 'recycle']
+// Right-hand "places" column, mirroring the real Windows 7 start menu.
+// id: null = present for looks, not wired to anything.
+const RIGHT_LINKS: { label: string; id: AppId | null }[] = [
+  { label: 'Abdul Muttaqin', id: 'about' },
+  { label: 'Documents', id: 'cv' },
+  { label: 'Pictures', id: 'paint' },
+  { label: 'Music', id: null },
+  { label: 'Games', id: 'games' },
+  { label: 'Computer', id: 'computer' },
+  { label: 'Control Panel', id: 'controlpanel' },
+  { label: 'Help and Support', id: 'about' },
+]
 
 const query = ref('')
 
-const programItems = computed(() => props.items.filter((i) => !PLACE_IDS.includes(i.id)))
-const placeItems = computed(() => props.items.filter((i) => PLACE_IDS.includes(i.id)))
-
 const filteredPrograms = computed(() => {
   const q = query.value.trim().toLowerCase()
-  if (!q) return programItems.value
-  return programItems.value.filter(
+  if (!q) return props.items
+  return props.items.filter(
     (i) => i.label.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q)
   )
 })
@@ -29,15 +35,16 @@ function badgeStyle(id: AppId) {
   const spec = APP_ICONS[id]
   return { background: `linear-gradient(160deg, ${spec.from}, ${spec.to})` }
 }
+
+function openLink(id: AppId | null) {
+  if (id) emit('open', id)
+}
 </script>
 
 <template>
   <div class="start-menu" @pointerdown.stop>
-    <div class="sm-header">
-      <div class="sm-avatar">
-        <img src="/avatar.jpg" alt="" />
-      </div>
-      <span class="sm-user">Abdul Muttaqin</span>
+    <div class="sm-avatar">
+      <img src="/avatar.jpg" alt="User picture" />
     </div>
 
     <div class="sm-columns">
@@ -45,7 +52,13 @@ function badgeStyle(id: AppId) {
         <ul class="sm-list">
           <li v-for="item in filteredPrograms" :key="item.id">
             <button type="button" class="sm-item" @click="emit('open', item.id)">
-              <span class="sm-badge" :style="badgeStyle(item.id)">
+              <img
+                v-if="APP_ICONS[item.id].img"
+                :src="APP_ICONS[item.id].img"
+                class="sm-icon-img"
+                :alt="item.label"
+              />
+              <span v-else class="sm-badge" :style="badgeStyle(item.id)">
                 <Icon :icon="APP_ICONS[item.id].glyph" />
               </span>
               <span class="sm-item-title">{{ item.label }}</span>
@@ -54,17 +67,27 @@ function badgeStyle(id: AppId) {
           <li v-if="!filteredPrograms.length" class="sm-empty">No items found.</li>
         </ul>
 
+        <div class="sm-allprograms">
+          <span>All Programs</span>
+          <span class="sm-all-arrow">▸</span>
+        </div>
+
         <div class="sm-search">
-          <Icon :icon="SEARCH_ICON" class="sm-search-icon" />
           <input v-model="query" type="text" placeholder="Search programs and files" />
+          <Icon :icon="SEARCH_ICON" class="sm-search-icon" />
         </div>
       </div>
 
       <div class="sm-right">
         <ul class="sm-right-list">
-          <li v-for="item in placeItems" :key="item.id">
-            <button type="button" class="sm-right-item" @click="emit('open', item.id)">
-              {{ item.label }}
+          <li v-for="link in RIGHT_LINKS" :key="link.label">
+            <button
+              type="button"
+              class="sm-right-item"
+              :class="{ disabled: !link.id }"
+              @click="openLink(link.id)"
+            >
+              {{ link.label }}
             </button>
           </li>
         </ul>
@@ -85,35 +108,37 @@ function badgeStyle(id: AppId) {
   position: absolute;
   left: 4px;
   bottom: 44px;
-  width: 420px;
+  width: 460px;
   max-width: calc(100vw - 8px);
   display: flex;
   flex-direction: column;
-  background: #f4f8fc;
-  border: 1px solid #4a7ab5;
+  background: rgba(38, 62, 86, 0.42);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid rgba(16, 34, 52, 0.7);
   border-radius: 8px 8px 3px 3px;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), inset 0 0 0 1px #ffffffb0;
-  overflow: hidden;
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  overflow: visible;
   z-index: 6000;
 }
 
-.sm-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: linear-gradient(180deg, #5c93cf, #2f5f9b);
-  border-bottom: 1px solid #1e3f66;
-}
+/* The user picture floats over the top-right corner, like the real thing. */
 .sm-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 3px;
-  overflow: hidden;
-  background: #ffffff30;
-  border: 1px solid #ffffff80;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  flex-shrink: 0;
+  position: absolute;
+  top: -26px;
+  right: 18px;
+  width: 56px;
+  height: 66px;
+  padding: 4px;
+  background: rgba(240, 246, 252, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  z-index: 1;
 }
 .sm-avatar img {
   width: 100%;
@@ -121,19 +146,15 @@ function badgeStyle(id: AppId) {
   object-fit: cover;
   object-position: top center;
   display: block;
-}
-.sm-user {
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  border-radius: 1px;
 }
 
 .sm-columns {
-  flex: 1;
   display: flex;
-  min-height: 320px;
-  max-height: 52vh;
+  min-height: 340px;
+  max-height: 56vh;
+  border-radius: 7px 7px 2px 2px;
+  overflow: hidden;
 }
 
 .sm-left {
@@ -141,14 +162,14 @@ function badgeStyle(id: AppId) {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(238, 245, 251, 0.94));
 }
 .sm-list {
   flex: 1;
   overflow-y: auto;
   list-style: none;
   margin: 0;
-  padding: 5px;
+  padding: 8px 5px 4px;
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -159,8 +180,8 @@ function badgeStyle(id: AppId) {
   min-height: 0;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 5px 8px;
+  gap: 10px;
+  padding: 4px 10px;
   border: 1px solid transparent;
   border-radius: 3px;
   background: transparent;
@@ -173,20 +194,30 @@ function badgeStyle(id: AppId) {
 }
 .sm-item:hover,
 .sm-item:focus-visible {
-  background: linear-gradient(180deg, #eaf4fd, #cfe6f7);
-  border-color: #9dc7e8;
+  background: linear-gradient(180deg, #e8f3fd, #d2e8fa);
+  border-color: #a8cdec;
   outline: none;
 }
+.sm-icon-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+}
 .sm-badge {
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  box-shadow: inset 0 1px 0 #ffffff80, 0 1px 2px rgba(0, 0, 0, 0.4);
+  font-size: 18px;
+  box-shadow:
+    inset 0 1px 0 #ffffff80,
+    0 1px 2px rgba(0, 0, 0, 0.4);
 }
 .sm-item-title {
   font-size: 12.5px;
@@ -203,22 +234,33 @@ function badgeStyle(id: AppId) {
   text-align: center;
 }
 
+.sm-allprograms {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 5px;
+  padding: 6px 10px;
+  border-top: 1px solid #d7e4ee;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a3a5c;
+  cursor: default;
+  flex-shrink: 0;
+}
+.sm-all-arrow {
+  color: #2f6db0;
+}
+
 .sm-search {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 6px;
-  padding: 3px 8px;
+  padding: 4px 9px;
   background: #fff;
-  border: 1px solid #7f9db9;
-  border-radius: 2px;
-  box-shadow: inset 1px 1px 0 #8e8f8f, inset -1px -1px 0 #ccc;
-  flex-shrink: 0;
-}
-.sm-search-icon {
-  width: 14px;
-  height: 14px;
-  color: #5a7691;
+  border: 1px solid #8ba7c0;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
   flex-shrink: 0;
 }
 .sm-search input[type='text'] {
@@ -229,23 +271,36 @@ function badgeStyle(id: AppId) {
   height: auto;
   padding: 0;
   width: 100%;
+  font-style: italic;
+  color: #3a4f63;
+}
+.sm-search-icon {
+  width: 14px;
+  height: 14px;
+  color: #5a7691;
+  flex-shrink: 0;
 }
 
 .sm-right {
-  width: 152px;
+  width: 168px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #dfebf7, #c3d9ec);
-  border-left: 1px solid #b7cee1;
-  box-shadow: inset 1px 0 0 #ffffffa0;
+  background: linear-gradient(
+    180deg,
+    rgba(120, 150, 175, 0.28) 0%,
+    rgba(80, 110, 138, 0.34) 45%,
+    rgba(52, 80, 106, 0.42) 100%
+  );
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.18);
 }
 .sm-right-list {
   flex: 1;
   overflow-y: auto;
   list-style: none;
   margin: 0;
-  padding: 8px 0;
+  padding: 30px 0 8px;
 }
 .sm-right-item {
   width: 100%;
@@ -253,12 +308,14 @@ function badgeStyle(id: AppId) {
   min-height: 0;
   display: block;
   text-align: left;
-  padding: 5px 14px;
+  padding: 5px 16px;
   border: none;
   background: transparent;
   box-shadow: none;
   font-size: 12px;
-  color: #1a3a5c;
+  font-weight: 600;
+  color: #f4f9ff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 .sm-right-item::before,
 .sm-right-item::after {
@@ -266,14 +323,21 @@ function badgeStyle(id: AppId) {
 }
 .sm-right-item:hover,
 .sm-right-item:focus-visible {
-  text-decoration: underline;
-  color: #0a3d7a;
+  background: #ffffff1e;
   outline: none;
+}
+.sm-right-item.disabled {
+  color: #c3d2de80;
+  cursor: default;
+}
+.sm-right-item.disabled:hover {
+  background: transparent;
 }
 
 .sm-shutdown {
-  padding: 8px;
-  border-top: 1px solid #b7cee1;
+  padding: 10px;
+  border-top: 1px solid #ffffff22;
+  box-shadow: 0 -1px 0 #00000030;
 }
 .sm-power-btn {
   width: 100%;
@@ -285,9 +349,11 @@ function badgeStyle(id: AppId) {
   gap: 8px;
   padding: 6px 8px;
   border-radius: 4px;
-  border: 1px solid #4a7ab5;
-  background: linear-gradient(180deg, #eef6fd, #cfe4f7 45%, #a9cdea);
-  box-shadow: inset 0 1px 0 #ffffffc0, 0 1px 2px rgba(0, 0, 0, 0.25);
+  border: 1px solid #23384d;
+  background: linear-gradient(180deg, #f2f8fd, #d3e5f4 45%, #aecde6);
+  box-shadow:
+    inset 0 1px 0 #ffffffc0,
+    0 1px 2px rgba(0, 0, 0, 0.35);
   color: #16324f;
   font-size: 12px;
   font-weight: 600;
@@ -305,12 +371,12 @@ function badgeStyle(id: AppId) {
   color: #c1493a;
 }
 
-@media (max-width: 460px) {
+@media (max-width: 500px) {
   .start-menu {
     width: calc(100vw - 8px);
   }
   .sm-right {
-    width: 120px;
+    width: 128px;
   }
 }
 </style>

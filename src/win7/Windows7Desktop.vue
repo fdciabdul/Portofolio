@@ -4,6 +4,8 @@ import '7.css/dist/7.scoped.css'
 import { useWindowManager } from './useWindowManager'
 import { useContextMenu } from './useContextMenu'
 import { APP_ICONS, type AppId } from './icons'
+import { wallpaperUrl } from './useWallpaper'
+import { snapPreview } from './useSnapPreview'
 import DesktopIcon from './DesktopIcon.vue'
 import WinWindow from './WinWindow.vue'
 import Taskbar from './Taskbar.vue'
@@ -20,6 +22,10 @@ import PaintApp from './apps/PaintApp.vue'
 import CvApp from './apps/CvApp.vue'
 import RecycleBinApp from './apps/RecycleBinApp.vue'
 import GamesApp from './apps/GamesApp.vue'
+import NotepadApp from './apps/NotepadApp.vue'
+import CalculatorApp from './apps/CalculatorApp.vue'
+import CmdApp from './apps/CmdApp.vue'
+import ControlPanelApp from './apps/ControlPanelApp.vue'
 
 const { windows, order, registerApp, openWindow, minimizeWindow } = useWindowManager()
 
@@ -32,6 +38,10 @@ const APP_COMPONENTS: Record<string, any> = {
   cv: CvApp,
   recycle: RecycleBinApp,
   games: GamesApp,
+  notepad: NotepadApp,
+  calculator: CalculatorApp,
+  cmd: CmdApp,
+  controlpanel: ControlPanelApp,
 }
 
 const desktopIcons = ref<{ id: AppId; label: string; kind: string }[]>([
@@ -41,15 +51,39 @@ const desktopIcons = ref<{ id: AppId; label: string; kind: string }[]>([
   { id: 'cv', label: 'CV', kind: 'Document Viewer' },
   { id: 'contact', label: 'Contact Me', kind: 'Application' },
   { id: 'paint', label: 'Paint', kind: 'Application' },
+  { id: 'notepad', label: 'Notepad', kind: 'Application' },
   { id: 'games', label: 'Games', kind: 'Application' },
+  { id: 'github', label: 'GitHub', kind: 'Shortcut' },
+  { id: 'linkedin', label: 'LinkedIn', kind: 'Shortcut' },
+  { id: 'blog', label: 'Writing', kind: 'Shortcut' },
   { id: 'recycle', label: 'Recycle Bin', kind: 'System Folder' },
 ])
+
+// Desktop shortcuts that open externally instead of in a window.
+const EXTERNAL_LINKS: Partial<Record<AppId, string>> = {
+  github: 'https://github.com/fdciabdul',
+  linkedin: 'https://www.linkedin.com/in/fdciabdul',
+  blog: 'https://imtaqin.id',
+}
+
+function openDesktopIcon(id: AppId) {
+  const url = EXTERNAL_LINKS[id]
+  if (url) {
+    window.open(url, '_blank', 'noopener')
+    return
+  }
+  openWindow(id)
+}
 
 const startItems: StartItem[] = [
   { id: 'about', label: 'About Me', sub: 'Bio, stack, and stats' },
   { id: 'projects', label: 'Projects', sub: 'Explorer — selected work' },
   { id: 'contact', label: 'Contact Me', sub: 'E-mail, GitHub, LinkedIn' },
   { id: 'paint', label: 'Paint', sub: 'Doodle something' },
+  { id: 'notepad', label: 'Notepad', sub: 'Catatan-catatan' },
+  { id: 'calculator', label: 'Calculator', sub: 'Accessories' },
+  { id: 'cmd', label: 'Command Prompt', sub: 'C:\\Windows\\system32\\cmd.exe' },
+  { id: 'controlpanel', label: 'Control Panel', sub: 'Adjust computer settings' },
   { id: 'games', label: 'Games', sub: 'PlayStation emulator' },
   { id: 'computer', label: 'Computer', sub: 'System properties' },
   { id: 'cv', label: 'CV', sub: 'CV and project PDFs' },
@@ -82,7 +116,7 @@ function onDesktopContextMenu(e: MouseEvent) {
   openContextMenu(e, [
     { label: 'Refresh' },
     { label: 'Sort icons by name', divider: true, action: sortIconsByName },
-    { label: 'Personalize…', disabled: true },
+    { label: 'Personalize…', action: () => openWindow('controlpanel') },
   ])
 }
 
@@ -112,10 +146,14 @@ function updateMobile() {
 
 onMounted(() => {
   registerApp({ id: 'about', title: 'About Me', icon: APP_ICONS.about.glyph, width: 560, height: 540, minWidth: 380, minHeight: 360 })
-  registerApp({ id: 'projects', title: 'Projects', icon: APP_ICONS.projects.glyph, width: 820, height: 560, minWidth: 560, minHeight: 360 })
+  registerApp({ id: 'projects', title: 'Projects', icon: APP_ICONS.projects.glyph, width: 980, height: 560, minWidth: 560, minHeight: 360 })
   registerApp({ id: 'contact', title: 'Contact Me', icon: APP_ICONS.contact.glyph, width: 480, height: 460, minWidth: 340, minHeight: 340 })
   registerApp({ id: 'computer', title: 'Computer', icon: APP_ICONS.computer.glyph, width: 620, height: 500, minWidth: 380, minHeight: 340 })
   registerApp({ id: 'paint', title: 'untitled - Paint', icon: APP_ICONS.paint.glyph, width: 720, height: 520, minWidth: 480, minHeight: 380 })
+  registerApp({ id: 'notepad', title: 'Untitled - Notepad', icon: APP_ICONS.notepad.glyph, width: 560, height: 480, minWidth: 320, minHeight: 240 })
+  registerApp({ id: 'calculator', title: 'Calculator', icon: APP_ICONS.calculator.glyph, width: 300, height: 380, minWidth: 260, minHeight: 340 })
+  registerApp({ id: 'cmd', title: 'C:\\Windows\\system32\\cmd.exe', icon: APP_ICONS.cmd.glyph, width: 640, height: 420, minWidth: 400, minHeight: 260 })
+  registerApp({ id: 'controlpanel', title: 'Control Panel', icon: APP_ICONS.controlpanel.glyph, width: 720, height: 520, minWidth: 520, minHeight: 380 })
   registerApp({ id: 'cv', title: 'CV', icon: APP_ICONS.cv.glyph, width: 560, height: 520, minWidth: 380, minHeight: 360 })
   registerApp({ id: 'recycle', title: 'Recycle Bin', icon: APP_ICONS.recycle.glyph, width: 520, height: 420, minWidth: 360, minHeight: 300 })
   registerApp({ id: 'games', title: 'Games', icon: APP_ICONS.games.glyph, width: 760, height: 600, minWidth: 460, minHeight: 420 })
@@ -157,7 +195,9 @@ onUnmounted(() => {
 
 <template>
   <div ref="rootEl" class="win7 desktop-root">
-    <div class="wallpaper" @contextmenu="onDesktopContextMenu" />
+    <div class="wallpaper" :style="{ backgroundImage: `url(${wallpaperUrl})` }" @contextmenu="onDesktopContextMenu" />
+
+    <div v-if="snapPreview" class="snap-preview" :class="snapPreview" />
 
     <div class="icon-grid">
       <DesktopIcon
@@ -166,7 +206,7 @@ onUnmounted(() => {
         :label="icon.label"
         :icon="APP_ICONS[icon.id]"
         :kind="icon.kind"
-        @open="openWindow(icon.id)"
+        @open="openDesktopIcon(icon.id)"
       />
     </div>
 
@@ -201,10 +241,34 @@ onUnmounted(() => {
 .wallpaper {
   position: absolute;
   inset: 0;
-  background-image: url('/wallpaper.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+}
+
+.snap-preview {
+  position: absolute;
+  z-index: 4000;
+  background: #7fc6ff30;
+  border: 1px solid #7fc6ff90;
+  border-radius: 6px;
+  box-shadow: inset 0 0 30px #7fc6ff30;
+  pointer-events: none;
+}
+.snap-preview.top {
+  inset: 0 0 40px 0;
+}
+.snap-preview.left {
+  top: 0;
+  bottom: 40px;
+  left: 0;
+  width: 50%;
+}
+.snap-preview.right {
+  top: 0;
+  bottom: 40px;
+  right: 0;
+  width: 50%;
 }
 .wallpaper::before {
   /* thin bottom scrim so light parts of the wallpaper don't wash out the taskbar */
