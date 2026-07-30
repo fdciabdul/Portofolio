@@ -3,48 +3,58 @@ import { ref, watch } from 'vue'
 
 const STORAGE_KEY = 'win7-notepad-content'
 
-const DEFAULT_NOTE = `CATATAN ABDUL
-==============
+const DEFAULT_NOTE = `Halo, selamat datang di "komputer" saya!
+==================================================
 
-== TODO ==
-[ ] Deploy Portofolio Win7 — cek GitHub Pages jalan
-[ ] Update projects.json — tambah project 2026
-[ ] Backup save PS1 (Vigilante 8, SSS, Harvest Moon)
-[ ] Bersihin repo lama — 200+ repo, banyak yang mangkrak
+Portfolio ini sengaja dibikin kayak Windows 7 beneran.
+Silakan explore — semuanya bisa diklik:
 
-== INGAT ==
-- Quota Git LFS cuma 1 GB/bulan. CHD Vigilante 555 MB,
-  jangan sering-sering ke-download dari site.
-- BIOS scph1001 + ROM jangan ke-push ke repo public lain.
-- Password JANGAN disimpen di notepad :)
+== BUAT REKRUTER / HRD ==
+- Saya Abdul Muttaqin, Software Engineer & Security
+  Researcher dari Kabupaten Bogor.
+- 9+ tahun freelancing: WhatsApp gateway (ratusan ribu
+  pesan/hari), AI customer-service, platform PPOB,
+  sistem workshop motor, sampai VR platform.
+- Stack: Rust, Go, TypeScript, PHP, Kotlin, Python, C#
+- 200+ repository, 4.000+ GitHub stars.
+- OPEN untuk: full-time, kontrak, freelance, atau
+  sekadar diskusi project. Lanjut ke window Contact Me!
 
-== IDE PROJECT ==
-- EmulatorJS: tambah core SNES/GBA, game list dari JSON
-- Notepad: sync ke gist biar ke-backup
-- Win7 portfolio: startup sound + BSOD easter egg
-- bidintel.id: notif WA kalau ada tender baru
+== YANG WAJIB DICOBA ==
+- Projects   — 40+ project pilihan (double-click buat detail)
+- CV         — versi PDF, siap download
+- Games      — emulator PS1 beneran, 3 game tinggal main
+- CMD        — coba ketik "help" terus Enter :)
+- Paint      — iseng-iseng coret-coret
 
-== LINK PENTING ==
-- github.com/fdciabdul
-- linkedin.com/in/fdciabdul
-- imtaqin.id
+== TIPS ==
+- Drag window ke pinggir layar = Aero Snap
+- Klik kanan desktop = Personalize (ganti wallpaper)
+- Klik jam di pojok kanan bawah = kalender
+- Notepad ini otomatis nyimpen apa pun yang kamu tulis
 
-== GAME BACKLOG ==
-[x] Vigilante 8: 2nd Offense — tamat
-[ ] Super Shot Soccer — career mode
-[ ] Harvest Moon BTN — tahun 1 kelarin dulu
+Makasih udah mampir!
+— Abdul
 `
 
-const OLD_DEFAULT = `Catatan
+// Earlier default texts — if the visitor still has one of these saved,
+// upgrade them to the current welcome note (never overwrite real edits).
+const LEGACY_DEFAULTS = [
+  `Catatan
 =======
 
 - Tulis apa aja di sini — otomatis kesimpen (localStorage).
 - Hapus contoh ini kalau mau mulai bersih.
-`
+`,
+  `CATATAN ABDUL
+==============
+`,
+]
 
-// First-run default; also upgrades anyone who still has the old sample text.
 const stored = localStorage.getItem(STORAGE_KEY)
-const content = ref(stored === null || stored === OLD_DEFAULT ? DEFAULT_NOTE : stored)
+const isLegacy =
+  stored !== null && LEGACY_DEFAULTS.some((legacy) => stored.startsWith(legacy))
+const content = ref(stored === null || isLegacy ? DEFAULT_NOTE : stored)
 const saved = ref(true)
 
 watch(content, (v) => {
