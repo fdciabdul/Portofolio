@@ -133,8 +133,8 @@ async function downloadPdf() {
 
         <div class="cv-job">
           <div class="cv-job-head">
-            <span class="cv-job-title">Full-Stack Engineer &mdash; Fit Motor</span>
-            <span class="cv-job-meta">Jun 2026 &ndash; Present</span>
+            <span class="cv-job-title">Full-Stack Engineer (Project-based) &mdash; Fit Motor</span>
+            <span class="cv-job-meta">Jun 2026 &ndash; Sep 2026</span>
           </div>
           <ul>
             <li>Built an end-to-end AI WhatsApp customer-service platform for a multi-branch motorcycle workshop chain (Honda, Yamaha): FAQ, service booking, pickup, complaints, broadcasts.</li>
@@ -146,8 +146,8 @@ async function downloadPdf() {
 
         <div class="cv-job">
           <div class="cv-job-head">
-            <span class="cv-job-title">Full-Stack Developer &mdash; Marspedia (PT Marspedia Digital Indonesia)</span>
-            <span class="cv-job-meta">Jan 2026 &ndash; Present</span>
+            <span class="cv-job-title">Full-Stack Developer (Project-based) &mdash; Marspedia (PT Marspedia Digital Indonesia)</span>
+            <span class="cv-job-meta">Jan 2026 &ndash; Mar 2026</span>
           </div>
           <ul>
             <li>Built and maintain a game top-up / PPOB platform (Laravel 12, Alpine.js, Tailwind CSS) handling production-scale daily transactions.</li>
@@ -169,7 +169,7 @@ async function downloadPdf() {
         <div class="cv-job">
           <div class="cv-job-head">
             <span class="cv-job-title">Software Engineer &mdash; Subaga Digital Kreatif</span>
-            <span class="cv-job-meta">Feb 2024 &ndash; Present</span>
+            <span class="cv-job-meta">Feb 2024 &ndash; Jun 2026</span>
           </div>
         </div>
 
