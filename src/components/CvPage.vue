@@ -121,6 +121,18 @@ async function downloadPdf() {
 
         <div class="cv-job">
           <div class="cv-job-head">
+            <span class="cv-job-title">Full-Stack Engineer &mdash; ReflectQ</span>
+            <span class="cv-job-meta">Aug 2026 &ndash; Nov 2026</span>
+          </div>
+          <ul>
+            <li>Built ReflectQ, a daily Islamic reflection mobile app (React Native / Expo, Supabase) with Firebase push notifications, Google Sign-In, Sentry monitoring, and on-device Gemini AI; shipped and published to the Google Play Store.</li>
+            <li>Backend in Hono + TypeScript (PostgreSQL / Sequelize) with S3 media storage, Google OAuth, IMAP/SMTP email pipelines, cron jobs, and WebSocket real-time.</li>
+            <li>Vue 3 admin dashboard for content and user management, a Vue landing site, and a WhatsApp sales agent (marketing.reflectq.app) — owned mobile, backend, server, and Play Store release end-to-end.</li>
+          </ul>
+        </div>
+
+        <div class="cv-job">
+          <div class="cv-job-head">
             <span class="cv-job-title">Full-Stack Engineer &mdash; Fit Motor</span>
             <span class="cv-job-meta">Jun 2026 &ndash; Present</span>
           </div>
